@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import type { Snippet } from "svelte";
+  import { onMount, type Snippet, tick } from "svelte";
 
   export interface DetailsItem {
     name: string;
@@ -24,41 +24,45 @@
     }
   }
 
-  /** eases the element's top from where it sits now to `toOffset` in the viewport */
-  function glide(element: HTMLElement, toOffset: number): void {
+  /** moves the element's top to `toOffset` in the viewport, easing from where it sits now if `animate` */
+  function glide(
+    element: HTMLElement,
+    toOffset: number,
+    animate: boolean,
+  ): void {
     // reading the element's position every frame keeps it put while the tiles above it fold
     // and the heading column narrows, which a one-shot scroll or a hash jump cannot do
     const scrollTo = (offset: number) => {
-      window.scrollTo(
-        0,
-        element.getBoundingClientRect().top + window.scrollY - offset,
-      );
+      window.scrollTo({
+        top: element.getBoundingClientRect().top + window.scrollY - offset,
+        // the page scrolls smoothly, which would fight a per-frame scroll
+        behavior: "instant",
+      });
     };
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      scrollTo(toOffset);
+    if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // the tiles only take their new heights once the pending state is rendered
+      void tick().then(() => {
+        scrollTo(toOffset);
+        // a smooth scroll to the url's hash can still move the page once after being interrupted
+        requestAnimationFrame(() => scrollTo(toOffset));
+      });
     } else {
       const from = element.getBoundingClientRect().top;
       const start = performance.now();
-      const root = document.documentElement;
       const step = (now: number) => {
         const fraction = Math.min(1, (now - start) / revealMs);
         const eased = 1 - (1 - fraction) ** 4;
         scrollTo(from + (toOffset - from) * eased);
         if (fraction < 1) {
           requestAnimationFrame(step);
-        } else {
-          root.style.scrollBehavior = "";
         }
       };
-      // the page scrolls smoothly, which would fight a per-frame scroll
-      root.style.scrollBehavior = "auto";
       requestAnimationFrame(step);
     }
   }
 </script>
 
 <script lang="ts">
-  import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import MdClose from "~icons/ic/baseline-close";
   import ActionButton from "./action-button.svelte";
@@ -90,7 +94,12 @@
   // keep the expanded item in sync with the url hash, including back/forward nav
   function syncHash(): void {
     const index = items.findIndex((item) => `#${item.name}` === location.hash);
-    selected = index === -1 ? null : index;
+    if (index === -1) {
+      selected = null;
+    } else if (index !== selected) {
+      // back and forward fire both popstate and hashchange, so only the first one scrolls
+      reveal(index);
+    }
   }
 
   onMount(() => {
@@ -118,13 +127,17 @@
     }
   }
 
-  function expand(index: number): void {
+  function reveal(index: number): void {
     const element = projects[index];
     selected = index;
-    goto(`#${items[index].name}`, { shallow: true }).catch(reportError);
     if (element) {
-      glide(element, 0);
+      glide(element, 0, animated);
     }
+  }
+
+  function expand(index: number): void {
+    reveal(index);
+    goto(`#${items[index].name}`, { shallow: true }).catch(reportError);
   }
 
   function collapse(): void {
@@ -137,7 +150,7 @@
       reportError,
     );
     if (element && resting !== undefined) {
-      glide(element, resting);
+      glide(element, resting, animated);
     }
   }
 </script>
