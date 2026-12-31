@@ -246,7 +246,9 @@
               >Melanie David</TextLink
             >
             for inspiring the design of this website, and
-            <TextLink href="https://www.sarforre.com">Sarah Forrest</TextLink>
+            <TextLink href="https://sarahforrestai.com/"
+              >Sarah Forrest</TextLink
+            >
             for design guidance.
           </p>
           <p>
