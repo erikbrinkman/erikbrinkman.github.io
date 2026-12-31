@@ -18,7 +18,7 @@
     "lint": "svelte-kit sync && svelte-check --fail-on-warnings && biome check"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.11",
+    "@biomejs/biome": "^2.6.12",
     "@fontsource/josefin-sans": "^5.3.1",
     "@fontsource/lato": "^5.3.1",
     "@iconify-json/fa6-brands": "^1.2.6",
