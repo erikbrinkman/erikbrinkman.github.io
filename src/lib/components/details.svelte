@@ -187,13 +187,13 @@
       </ActionButton>
     </div>
     {#each items as item, index (item.name)}
-      {@const state = tileState(index)}
-      {@const open = state === "open"}
-      {@const tileClass = [
+      {const state = $derived(tileState(index))}
+      {const open = $derived(state === "open")}
+      {const tileClass = $derived([
         "group relative w-full flex flex-col justify-center items-center overflow-clip text-center text-white font-details",
         motion,
         tileHeight(state),
-      ]}
+      ])}
       <div bind:this={projects[index]} id={item.name}>
         {#if expanded}
           <div class={tileClass} aria-hidden={state === "folded"}>
