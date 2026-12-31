@@ -59,7 +59,7 @@
 
 <script lang="ts">
   import { onMount } from "svelte";
-  import { pushState } from "$app/navigation";
+  import { goto } from "$app/navigation";
   import MdClose from "~icons/ic/baseline-close";
   import ActionButton from "./action-button.svelte";
   import Contents from "./contents.svelte";
@@ -121,7 +121,7 @@
   function expand(index: number): void {
     const element = projects[index];
     selected = index;
-    pushState(`#${items[index].name}`, {});
+    goto(`#${items[index].name}`, { shallow: true }).catch(reportError);
     if (element) {
       glide(element, 0);
     }
@@ -133,7 +133,9 @@
     const resting = element?.getBoundingClientRect().top;
     selected = null;
     // drop the fragment without leaving a dangling "#" in the url
-    pushState(location.pathname + location.search, {});
+    goto(location.pathname + location.search, { shallow: true }).catch(
+      reportError,
+    );
     if (element && resting !== undefined) {
       glide(element, resting);
     }
