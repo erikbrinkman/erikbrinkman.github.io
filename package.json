@@ -24,7 +24,7 @@
     "@iconify-json/fa6-brands": "^1.2.6",
     "@iconify-json/ic": "^1.2.4",
     "@iconify-json/simple-icons": "^1.2.107",
-    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/adapter-static": "^4.0.2",
     "@sveltejs/kit": "^3.7.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tailwindcss/vite": "^4.3.5",
